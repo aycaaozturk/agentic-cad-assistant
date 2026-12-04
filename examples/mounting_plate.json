@@ -1,0 +1,315 @@
+{
+  "about": {
+    "design": "mounting_plate",
+    "format": "solidcraft/76",
+    "replay": "solidcraft-cli eval script.json (timeline.add steps need a build that reads this design format)",
+    "version": "0.53.0"
+  },
+  "commands": [
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "id": 1,
+          "name": "Sketch1",
+          "plane": {
+            "name": "XY",
+            "type": "origin"
+          },
+          "sketch": {
+            "constraints": [
+              {
+                "id": "k1",
+                "l": 0,
+                "type": "horizontal"
+              },
+              {
+                "id": "k2",
+                "l": 2,
+                "type": "horizontal"
+              },
+              {
+                "id": "k3",
+                "l": 1,
+                "type": "vertical"
+              },
+              {
+                "id": "k4",
+                "l": 3,
+                "type": "vertical"
+              },
+              {
+                "id": "k5",
+                "p": 0,
+                "q": 1,
+                "type": "coincident"
+              },
+              {
+                "id": "k6",
+                "l": 1,
+                "param": "d1",
+                "text": [
+                  -8.0,
+                  -9.0
+                ],
+                "type": "length",
+                "value": 60.0
+              },
+              {
+                "id": "k7",
+                "l": 0,
+                "param": "d2",
+                "text": [
+                  20.0,
+                  -10.0
+                ],
+                "type": "length",
+                "value": 100.0
+              }
+            ],
+            "counters": {
+              "k": 7,
+              "l": 4,
+              "p": 4
+            },
+            "curves": [
+              {
+                "a": 1,
+                "b": 2,
+                "construction": false,
+                "id": "l1",
+                "type": "line"
+              },
+              {
+                "a": 2,
+                "b": 3,
+                "construction": false,
+                "id": "l2",
+                "type": "line"
+              },
+              {
+                "a": 3,
+                "b": 4,
+                "construction": false,
+                "id": "l3",
+                "type": "line"
+              },
+              {
+                "a": 4,
+                "b": 1,
+                "construction": false,
+                "id": "l4",
+                "type": "line"
+              }
+            ],
+            "points": [
+              {
+                "fixed": true,
+                "id": "origin",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p1",
+                "pos": [
+                  0.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p2",
+                "pos": [
+                  100.0,
+                  0.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p3",
+                "pos": [
+                  100.0,
+                  60.0
+                ]
+              },
+              {
+                "fixed": false,
+                "id": "p4",
+                "pos": [
+                  0.0,
+                  60.0
+                ]
+              }
+            ]
+          },
+          "suppressed": false,
+          "type": "sketch"
+        },
+        "params": [
+          {
+            "expression": "60 mm",
+            "name": "d1",
+            "unit": "mm"
+          },
+          {
+            "expression": "100 mm",
+            "name": "d2",
+            "unit": "mm"
+          }
+        ]
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "body_names": [
+            "Body1"
+          ],
+          "extent": {
+            "convention": "total_distance",
+            "direction": "positive",
+            "distance": "5 mm"
+          },
+          "id": 2,
+          "name": "Extrude1",
+          "operation": "new_body",
+          "param_names": [
+            "d3"
+          ],
+          "profiles": {
+            "loops": [
+              [
+                "l1",
+                "l2",
+                "l3",
+                "l4"
+              ]
+            ],
+            "sides": [
+              [
+                {
+                  "curve": "l1",
+                  "side": "left"
+                },
+                {
+                  "curve": "l2",
+                  "side": "left"
+                },
+                {
+                  "curve": "l3",
+                  "side": "left"
+                },
+                {
+                  "curve": "l4",
+                  "side": "left"
+                }
+              ]
+            ],
+            "type": "curves"
+          },
+          "sketch": 1,
+          "suppressed": false,
+          "type": "extrude"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "diameter": "8 mm",
+          "direction": [
+            -0.0,
+            0.0,
+            -1.0
+          ],
+          "edge_names": [
+            "F2:side:l4|F2:top",
+            "F2:side:l1|F2:top"
+          ],
+          "face_names": [
+            "F2:top"
+          ],
+          "hole": {
+            "tip_angle": "118 deg",
+            "type": "drilled"
+          },
+          "id": 3,
+          "name": "Hole1",
+          "param_names": [
+            "d4",
+            "d5",
+            "d6",
+            "d7"
+          ],
+          "position": [
+            10.0,
+            10.0,
+            5.0
+          ],
+          "references": [
+            {
+              "distance": "10 mm",
+              "edge": [
+                0.0,
+                30.0,
+                5.0
+              ]
+            },
+            {
+              "distance": "10 mm",
+              "edge": [
+                50.0,
+                0.0,
+                5.0
+              ]
+            }
+          ],
+          "suppressed": false,
+          "type": "hole"
+        }
+      }
+    },
+    {
+      "command": "timeline.add",
+      "params": {
+        "feature": {
+          "features": [
+            3
+          ],
+          "id": 4,
+          "name": "RectangularPattern1",
+          "param_names": [
+            "d8",
+            "d9",
+            "d10",
+            "d11"
+          ],
+          "pattern": {
+            "count1": "2",
+            "count2": "2",
+            "dir1": [
+              1.0,
+              0.0,
+              0.0
+            ],
+            "dir2": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "spacing1": "80 mm",
+            "spacing2": "40 mm",
+            "type": "rectangular"
+          },
+          "suppressed": false,
+          "type": "pattern"
+        }
+      }
+    }
+  ]
+}
