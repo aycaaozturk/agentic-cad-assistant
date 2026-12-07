@@ -32,7 +32,7 @@ Rather than relying on the LLM to generate geometry directly, the system delegat
 - Tool result caching
 - Structured execution history
 
-## 3. System Architecture
+## 3. System Architectur
 
 ```mermaid
 flowchart TD
@@ -291,6 +291,142 @@ The agent modifies the existing model through SolidCraft MCP while preserving th
 Inspect the current model and validate it again.
 ```
 
-The inspection tool retrieves model dimensions, volume, topology, sketch information and feature history. The validation tool evaluates these properties against the design requirements.
+The inspection tool retrieves model dimensions, volume, sketch information and feature history. Detailed topology is retrieved through MCP for validation. The validation tool evaluates these properties against the design requirements.
 
 ### Invalid Design Request
+
+```text
+Change the width to 25 mm.
+```
+
+For a plate with 12 mm diameter holes, this request violates the conservative dimension constraint implemented in the prototype.
+
+Example result:
+
+```text
+Design operation failed: width must be greater than 32.0 mm.
+The requested change was not successfully completed.
+```
+
+The previous valid model is preserved.
+
+### Unit Normalization
+
+```text
+Create a plate that is 15 cm long, 8 cm wide and
+0.5 cm thick, with four holes of 0.8 cm diameter.
+```
+
+Explicit metric units are normalized to millimeters before the request is processed by the LLM.
+
+## 11. Testing and Results
+
+The project includes unit tests, CAD integration test scripts and interactive end-to-end experiments.
+
+### Unit Tests
+
+```powershell
+python -m tests.test_units
+python -m tests.test_topology_validator
+```
+
+### CAD Integration Tests
+
+```powershell
+python -m tests.test_mcp_inspect
+python -m tests.test_mcp_modify
+python -m tests.test_modifier
+python -m tests.test_mcp_topology
+```
+
+Test fixtures provide fixed reference CAD models and topology reports. Each CAD integration test uses an isolated working copy to preserve the original fixture.
+
+### Observed Results
+
+| Scenario                               | Observed Result               |
+| -------------------------------------- | ----------------------------- |
+| Unit normalization                     | 13 test cases passed          |
+| Topology validation                    | 7 test cases passed           |
+| CAD generation                         | 10/10 geometric checks passed |
+| Length modification                    | Successful                    |
+| Width modification                     | Successful                    |
+| Parametric dependency preservation     | Successful                    |
+| Invalid modification rejection         | Successful                    |
+| Previous model preservation            | Successful                    |
+| MCP inspection and topology extraction | Successful                    |
+
+### Example CAD Models
+
+| Length |  Width | Thickness | Hole Diameter | Measured Volume |
+| -----: | -----: | --------: | ------------: | --------------: |
+| 150 mm |  90 mm |      6 mm |         12 mm |   78,285.66 mm³ |
+| 200 mm |  90 mm |      6 mm |         12 mm |  105,285.66 mm³ |
+| 200 mm | 120 mm |      6 mm |         12 mm |  141,285.66 mm³ |
+
+These results demonstrate the feasibility of the proposed approach within the supported design scope. They are proof-of-concept experiments rather than a comprehensive performance benchmark.
+
+## 12. Engineering Challenges
+
+### LLM Reliability
+
+Language models may generate incorrect tool arguments, unnecessary tool calls or inaccurate explanations.
+
+The implementation uses structured tool definitions, argument validation, error feedback and deterministic calculations to reduce these risks.
+
+### Parametric Dependencies
+
+Changing a CAD dimension can unintentionally invalidate dependent geometric features. In an early experiment, increasing the plate length from 150 mm to 200 mm left the hole pattern spacing unchanged, making the hole arrangement asymmetric even though dimensions, volume and hole count could still pass validation.
+
+Replacing fixed pattern spacing with `d2 - 20 mm` and `d1 - 20 mm` preserved the 10 mm hole-center offsets. Center-of-mass and explicit hole topology checks were added to detect such inconsistencies.
+
+### Geometric Correctness
+
+A successfully generated CAD file does not necessarily satisfy all design requirements.
+
+Independent validation is therefore required to verify dimensions, volume, topology and other geometric properties.
+
+### State Management
+
+Invalid modifications should not overwrite the previous valid CAD model.
+
+The modification workflow validates the updated geometry before accepting and saving the result.
+
+### Computational Efficiency
+
+Local LLM inference can introduce latency, particularly as the conversation history grows.
+
+Compact tool feedback, bounded agent steps, result caching and connection retries are used to mitigate some of these issues.
+
+## 13. Current Limitations
+
+- The prototype supports a predefined mounting plate design rather than arbitrary CAD geometry.
+- Only length and width modifications are currently supported.
+- Hole count and boundary offsets are fixed.
+- LLM tool selection is not guaranteed to be correct.
+- Explicitly requested tool operations may occasionally be omitted by the LLM.
+- Local inference can experience timeouts and inconsistent response formatting.
+- Autonomous geometric repair is not implemented.
+- Full transactional handling of model generation remains an area for improvement.
+- Structural analysis, material suitability and manufacturing constraints are not evaluated.
+
+## 14. Future Work
+
+Potential extensions include:
+
+- Generalization to additional CAD part families
+- Dynamic feature planning and feature tree generation
+- Autonomous geometric error correction
+- Constraint-based optimization
+- Retrieval-augmented generation using CAD documentation
+- Integration with structural analysis and simulation tools
+- Human-in-the-loop approval for critical design changes
+- Improved context management and tool selection reliability
+- Evaluation across larger and more complex CAD tasks
+
+## 15. Conclusion
+
+This project demonstrates how language models can be combined with traditional CAD systems to support agentic engineering workflows.
+
+The central design principle is to use the LLM for interpreting intent and coordinating actions, while delegating geometric execution and verification to specialized, deterministic tools.
+
+The prototype provides a foundation for exploring more general, reliable and engineering-aware CAD agents.
